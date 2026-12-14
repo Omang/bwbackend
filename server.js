@@ -46,6 +46,12 @@ app.use('/gigs', gigsRouter);
 const authRouter = require('./routes/auth');
 app.use('/auth', authRouter);
 
+const engagementsRouter = require('./routes/engagements');
+app.use('/engagements', engagementsRouter);
+
+const notificationsRouter = require('./routes/notifications');
+app.use('/notifications', notificationsRouter);
+
 app.get('/', (req, res) => {
     res.send('Backend server is running!');
 });

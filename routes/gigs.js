@@ -118,7 +118,7 @@ router.route('/add').post(async (req, res) => {
 router.route('/user/:userId').get(async (req, res) => {
   try {
     const gigs = await Gig.find({ posterId: req.params.userId })
-      .populate('applications.applicantProviderId', 'name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType')
+      .populate('applications.applicantProviderId', 'userId name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType')
       .sort({ createdAt: -1 });
     res.json(gigs);
   } catch (err) {
@@ -147,7 +147,7 @@ router.route('/:id/location').patch(async (req, res) => {
         posterLocationUpdatedAt: new Date()
       },
       { new: true }
-    ).populate('applications.applicantProviderId', 'name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType');
+    ).populate('applications.applicantProviderId', 'userId name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType');
 
     if (!gig) return res.status(404).json('Piece job not found');
     res.json(gig);
@@ -173,7 +173,7 @@ router.route('/:id').get(async (req, res) => {
       req.params.id,
       { $inc: { views: 1 } },
       { new: true }
-    ).populate('applications.applicantProviderId', 'name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType');
+    ).populate('applications.applicantProviderId', 'userId name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType');
     if (!gig) return res.status(404).json('Piece job not found');
     res.json(gig);
   } catch (err) {
@@ -223,7 +223,7 @@ router.route('/:id/apply').post(async (req, res) => {
     await gig.save();
     const populatedGig = await Gig.findById(gig._id).populate(
       'applications.applicantProviderId',
-      'name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType'
+      'userId name category qualification university location is_available isLiveTracking lastLocationUpdatedAt avatarUrl whatsappNumber hourlyRate rateType'
     );
     res.json(populatedGig);
   } catch (err) {
