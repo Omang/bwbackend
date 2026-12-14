@@ -3,6 +3,7 @@ const Engagement = require('../models/engagement.model');
 const Notification = require('../models/notification.model');
 const Provider = require('../models/provider.model');
 const User = require('../models/user.model');
+const Gig = require('../models/gig.model');
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ARRIVAL_THRESHOLD_KM = 0.15; // 150 meters
@@ -347,6 +348,31 @@ router.route('/').post(async (req, res) => {
     });
 
     const saved = await newEngagement.save();
+
+    // If this engagement is linked to a Piece-Job / Internship post, red-flag/remove it from public face
+    // and keep it visible only to engaged users until the owner closes and labels it as done
+    if (gigId) {
+      const linkedGig = await Gig.findById(gigId);
+      if (linkedGig) {
+        const workerUidStr = String(resolvedWorkerUserId);
+        if (!(linkedGig.engagedUserIds || []).some((id) => String(id) === workerUidStr)) {
+          linkedGig.engagedUserIds.push(resolvedWorkerUserId);
+        }
+        const matchingApp = (linkedGig.applications || []).find(
+          (a) => String(a.applicantUserId) === workerUidStr
+        );
+        if (matchingApp && matchingApp.status !== 'accepted') {
+          matchingApp.status = 'accepted';
+        }
+        linkedGig.isRedFlagged = true;
+        linkedGig.redFlagReason = 'Engaged talent assigned — removed from public board';
+        if (!['done', 'completed', 'closed'].includes(linkedGig.status)) {
+          linkedGig.status = 'engaged_removed';
+        }
+        await linkedGig.save();
+      }
+    }
+
     const populated = await populateEngagement(Engagement.findById(saved._id));
 
     await sendInAppAndSimulatedNotification({

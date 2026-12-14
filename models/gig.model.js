@@ -50,9 +50,19 @@ const gigSchema = new mongoose.Schema({
   locationName: { type: String, default: 'Gaborone' },
   skillsRequired: [{ type: String }],
   isTryBeforeHire: { type: Boolean, default: false },
+  expiresAt: {
+    type: Date,
+    default: () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+  },
+  isArchived: { type: Boolean, default: false },
+  archivedAt: { type: Date },
+  isRedFlagged: { type: Boolean, default: false },
+  redFlagReason: { type: String, default: '' },
+  engagedUserIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  closedAsDoneAt: { type: Date },
   status: {
     type: String,
-    enum: ['open', 'filled', 'in_progress', 'completed', 'closed'],
+    enum: ['open', 'engaged_removed', 'filled', 'in_progress', 'completed', 'done', 'expired_archived', 'closed'],
     default: 'open'
   },
   views: { type: Number, default: 0 },
